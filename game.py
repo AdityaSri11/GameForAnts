@@ -1,0 +1,53 @@
+# shared constants and data, everyone imports this as g
+GAME_TITLE = "ANT AIR"
+
+SCREEN_W = 72
+SCREEN_H = 40
+FPS = 30
+PLAYER_SIZE = 5
+PLAYER_Y = 33
+PLAYER_SPEED = 1
+START_LIVES = 3
+START_BOMBS = 2
+MAX_PLAYER_BULLETS = 6
+MAX_ENEMIES = 6
+MAX_ENEMY_BULLETS = 6
+AUTO_FIRE = True
+FIRE_INTERVAL = 8
+BULLET_SPEED = 2
+ENEMY_SPEED = 1
+ENEMY_BULLET_SPEED = 1
+
+# player = [x, y]
+# player_bullets = [[x, y], ...]
+# enemies = [[x, y, type, hp], ...]
+# enemy_bullets = [[x, y], ...]
+player = [33, PLAYER_Y]
+player_bullets = []
+enemies = []
+enemy_bullets = []
+lives = START_LIVES
+bombs = START_BOMBS
+score = 0
+hits_taken = 0
+frame = 0
+
+
+def reset_run():
+    global lives, bombs, score, hits_taken, frame
+    lives = START_LIVES
+    bombs = START_BOMBS
+    score = 0
+    hits_taken = 0
+    frame = 0
+    player[0] = 33
+    player[1] = PLAYER_Y
+    del player_bullets[:]
+    del enemies[:]
+    del enemy_bullets[:]
+
+
+def lose_life():
+    global lives, hits_taken
+    lives -= 1
+    hits_taken += 1
