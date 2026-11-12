@@ -1,0 +1,79 @@
+import thumby
+import sys
+sys.path.append('/Games/newproject')
+
+import game as g
+import sprites
+import screens
+import player_logic
+import enemy_logic
+import combat
+
+STATE_START = 0
+STATE_PLAY = 1
+STATE_END = 2
+state = STATE_START
+menu_tick = 0
+bg_offset = 0
+a_prev = False
+b_prev = False
+
+thumby.display.setFPS(g.FPS)
+
+while True:
+    thumby.display.fill(0)
+
+    # new press = pressed now and not pressed last frame
+    a_now = thumby.buttonA.pressed()
+    b_now = thumby.buttonB.pressed()
+    a_hit = a_now and not a_prev
+    b_hit = b_now and not b_prev
+    a_prev = a_now
+    b_prev = b_now
+
+    if state == STATE_START:
+        menu_tick += 1
+        if menu_tick % 2 == 0:
+            bg_offset = (bg_offset + 1) % g.SCREEN_H
+        sprites.draw_background(bg_offset)
+        screens.draw_start_screen(menu_tick)
+        if a_hit:
+            g.reset_run()
+            bg_offset = 0
+            state = STATE_PLAY
+
+    elif state == STATE_PLAY:
+        g.frame += 1
+        if g.frame % 2 == 0:
+            bg_offset = (bg_offset + 1) % g.SCREEN_H
+
+        if b_hit:
+            combat.use_bomb()
+            g.lose_life()  # temp test, remove when collisions exist
+
+        player_logic.update_player()
+        player_logic.update_player_bullets()
+        enemy_logic.update_enemies()
+        enemy_logic.update_enemy_bullets()
+        combat.check_collisions()
+
+        if g.lives <= 0:
+            state = STATE_END
+
+        sprites.draw_background(bg_offset)
+        enemy_logic.draw_enemies()
+        player_logic.draw_player()
+        combat.draw_hud()
+
+    else:
+        menu_tick += 1
+        if menu_tick % 2 == 0:
+            bg_offset = (bg_offset + 1) % g.SCREEN_H
+        sprites.draw_background(bg_offset)
+        screens.draw_end_screen()
+        if a_hit:
+            g.reset_run()
+            bg_offset = 0
+            state = STATE_PLAY
+
+    thumby.display.update()
