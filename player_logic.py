@@ -30,7 +30,8 @@ def update_player_bullets():
             x = g.player[0] + (g.PLAYER_SIZE - BULLET_SIZE) // 2
             y = g.player[1] - BULLET_SIZE
             g.player_bullets.append([x, y])
-            thumby.audio.play(1800, 35)
+            if g.audio_lock <= 0:
+                thumby.audio.play(1800, 35)
 
 
 def draw_player():

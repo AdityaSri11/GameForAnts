@@ -11,11 +11,14 @@ def use_bomb():
     del g.enemies[:]
     del g.enemy_bullets[:]
     g.bomb_flash = BOMB_FLASH_FRAMES
+    g.audio_lock = 8
     thumby.audio.play(280, 120)
 
 def update_bomb_flash():
     if g.bomb_flash > 0:
         g.bomb_flash -= 1
+    if g.audio_lock > 0:
+        g.audio_lock -= 1
 
 #for the bomb flash effect
 def apply_invert():

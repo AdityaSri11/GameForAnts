@@ -31,6 +31,7 @@ enemy_bullets = []
 lives = START_LIVES
 bombs = START_BOMBS
 bomb_flash = 0
+audio_lock = 0
 score = 0
 hits_taken = 0
 frame = 0
@@ -38,10 +39,11 @@ invincible = 0
 
 
 def reset_run():
-    global lives, bombs, score, hits_taken, frame, invincible, bomb_flash
+    global lives, bombs, score, hits_taken, frame, invincible, bomb_flash, audio_lock
     lives = START_LIVES
     bombs = START_BOMBS
     bomb_flash = 0
+    audio_lock = 0
     score = 0
     hits_taken = 0
     frame = 0
