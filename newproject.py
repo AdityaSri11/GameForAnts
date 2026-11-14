@@ -8,6 +8,7 @@ import screens
 import player_logic
 import enemy_logic
 import combat
+import collisions
 
 STATE_START = 0
 STATE_PLAY = 1
@@ -49,13 +50,19 @@ while True:
 
         if b_hit:
             combat.use_bomb()
-            g.lose_life()  # temp test, remove when collisions exist
+
+        # temp test enemies, remove when enemy_logic has real enemies
+        if g.frame % 45 == 0 and len(g.enemies) < g.MAX_ENEMIES:
+            g.enemies.append([(g.frame * 7) % 60, 0, 1, 2])
+        for e in g.enemies:
+            e[1] += 1
+        g.enemies[:] = [e for e in g.enemies if e[1] < g.SCREEN_H]
 
         player_logic.update_player()
         player_logic.update_player_bullets()
         enemy_logic.update_enemies()
         enemy_logic.update_enemy_bullets()
-        combat.check_collisions()
+        collisions.check_collisions()
 
         if g.lives <= 0:
             state = STATE_END

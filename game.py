@@ -17,6 +17,7 @@ FIRE_INTERVAL = 8
 BULLET_SPEED = 2
 ENEMY_SPEED = 1
 ENEMY_BULLET_SPEED = 1
+INVINCIBLE_FRAMES = 30
 
 # player = [x, y]
 # player_bullets = [[x, y], ...]
@@ -31,15 +32,17 @@ bombs = START_BOMBS
 score = 0
 hits_taken = 0
 frame = 0
+invincible = 0
 
 
 def reset_run():
-    global lives, bombs, score, hits_taken, frame
+    global lives, bombs, score, hits_taken, frame, invincible
     lives = START_LIVES
     bombs = START_BOMBS
     score = 0
     hits_taken = 0
     frame = 0
+    invincible = 0
     player[0] = 33
     player[1] = PLAYER_Y
     del player_bullets[:]

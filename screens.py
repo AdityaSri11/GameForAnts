@@ -21,9 +21,13 @@ def draw_end_screen():
     thumby.display.drawLine(0, 12, 71, 12, 1)
 
     # centered score, 6 pixels per character minus the last gap
-    text = "SCORE " + str(g.score)
-    x = (g.SCREEN_W - (len(text) * 6 - 1)) // 2
-    thumby.display.drawText(text, x, 19, 1)
+    score_text = "SCORE " + str(g.score)
+    x = (g.SCREEN_W - (len(score_text) * 6 - 1)) // 2
+    thumby.display.drawText(score_text, x, 15, 1)
+
+    hits_text = "HITS " + str(g.hits_taken)
+    x = (g.SCREEN_W - (len(hits_text) * 6 - 1)) // 2
+    thumby.display.drawText(hits_text, x, 23, 1)
 
     # small font so the restart line fits in 72 pixels
     thumby.display.setFont("/lib/font3x5.bin", 3, 5, 1)
