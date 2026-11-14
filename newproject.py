@@ -9,6 +9,10 @@ import player_logic
 import enemy_logic
 import combat
 import collisions
+import random
+import standard_enemy
+import fast_enemy
+import slow_enemy
 
 STATE_START = 0
 STATE_PLAY = 1
@@ -52,11 +56,15 @@ while True:
             combat.use_bomb()
 
         # temp test enemies, remove when enemy_logic has real enemies
-        if g.frame % 45 == 0 and len(g.enemies) < g.MAX_ENEMIES:
-            g.enemies.append([(g.frame * 7) % 60, 0, 1, 2])
-        for e in g.enemies:
-            e[1] += 1
-        g.enemies[:] = [e for e in g.enemies if e[1] < g.SCREEN_H]
+        if g.frame % 50 == 0 and len(g.enemies) < g.MAX_ENEMIES:
+            x = random.randint(4, 62)
+            choice = random.randint(0, 2)
+            if choice == 0:
+                standard_enemy.spawn(x)
+            elif choice == 1:
+                fast_enemy.spawn(x)
+            else:
+                slow_enemy.spawn(x)
 
         player_logic.update_player()
         player_logic.update_player_bullets()

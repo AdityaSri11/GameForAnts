@@ -21,7 +21,7 @@ INVINCIBLE_FRAMES = 30
 
 # player = [x, y]
 # player_bullets = [[x, y], ...]
-# enemies = [[x, y, type, hp], ...]
+# enemies = [[x, y, type, hp, start_x, speed, wave_speed, wave_amp], ...]
 # enemy_bullets = [[x, y], ...]
 player = [33, PLAYER_Y]
 player_bullets = []
