@@ -19,6 +19,7 @@ ENEMY_SPEED = 1
 ENEMY_BULLET_SPEED = 1
 INVINCIBLE_FRAMES = 30
 
+
 # player = [x, y]
 # player_bullets = [[x, y], ...]
 # enemies = [[x, y, type, hp, start_x, speed, wave_speed, wave_amp], ...]
@@ -29,6 +30,7 @@ enemies = []
 enemy_bullets = []
 lives = START_LIVES
 bombs = START_BOMBS
+bomb_flash = 0
 score = 0
 hits_taken = 0
 frame = 0
@@ -36,9 +38,10 @@ invincible = 0
 
 
 def reset_run():
-    global lives, bombs, score, hits_taken, frame, invincible
+    global lives, bombs, score, hits_taken, frame, invincible, bomb_flash
     lives = START_LIVES
     bombs = START_BOMBS
+    bomb_flash = 0
     score = 0
     hits_taken = 0
     frame = 0
@@ -48,6 +51,7 @@ def reset_run():
     del player_bullets[:]
     del enemies[:]
     del enemy_bullets[:]
+
 
 
 def lose_life():

@@ -1,14 +1,30 @@
 import thumby
 import game as g
 
-
-def check_collisions():
-    pass
-
+#for bomb flash
+BOMB_FLASH_FRAMES = 5
 
 def use_bomb():
-    pass
+    if g.bombs <= 0:
+        return
+    g.bombs -= 1
+    del g.enemies[:]
+    del g.enemy_bullets[:]
+    g.bomb_flash = BOMB_FLASH_FRAMES
 
+def update_bomb_flash():
+    if g.bomb_flash > 0:
+        g.bomb_flash -= 1
+
+#for the bomb flash effect
+def apply_invert():
+    if g.bomb_flash > 0:
+        buf = thumby.display.display.buffer
+        for i in range(len(buf)):
+            buf[i] ^= 0xFF
 
 def draw_hud():
     thumby.display.drawText(str(g.lives), 0, 0, 1)
+    bomb_text = "B=" + str(g.bombs)
+    x = g.SCREEN_W - (len(bomb_text) * 6 - 1)
+    thumby.display.drawText(bomb_text, x, 0, 1)

@@ -52,6 +52,9 @@ while True:
         if g.frame % 2 == 0:
             bg_offset = (bg_offset + 1) % g.SCREEN_H
 
+
+        combat.update_bomb_flash()
+
         if b_hit:
             combat.use_bomb()
 
@@ -91,4 +94,5 @@ while True:
             bg_offset = 0
             state = STATE_PLAY
 
+    combat.apply_invert()
     thumby.display.update()
