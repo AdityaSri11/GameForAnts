@@ -1,5 +1,6 @@
 import thumby
 import sys
+
 sys.path.append('/Games/newproject')
 
 import game as g
@@ -13,6 +14,7 @@ import random
 import standard_enemy
 import fast_enemy
 import slow_enemy
+import start_song
 
 STATE_START = 0
 STATE_PLAY = 1
@@ -38,11 +40,14 @@ while True:
 
     if state == STATE_START:
         menu_tick += 1
+        start_song.update()
+
         if menu_tick % 2 == 0:
             bg_offset = (bg_offset + 1) % g.SCREEN_H
         sprites.draw_background(bg_offset)
         screens.draw_start_screen(menu_tick)
         if a_hit:
+            start_song.stop()
             g.reset_run()
             bg_offset = 0
             state = STATE_PLAY
@@ -51,7 +56,6 @@ while True:
         g.frame += 1
         if g.frame % 2 == 0:
             bg_offset = (bg_offset + 1) % g.SCREEN_H
-
 
         combat.update_bomb_flash()
 

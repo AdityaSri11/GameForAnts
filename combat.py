@@ -11,6 +11,7 @@ def use_bomb():
     del g.enemies[:]
     del g.enemy_bullets[:]
     g.bomb_flash = BOMB_FLASH_FRAMES
+    thumby.audio.play(280, 120)
 
 def update_bomb_flash():
     if g.bomb_flash > 0:

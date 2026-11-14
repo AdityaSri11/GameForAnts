@@ -1,4 +1,6 @@
 import game as g
+import thumby
+
 from player_logic import BULLET_SIZE
 
 ENEMY_SIZE = 5
@@ -23,7 +25,13 @@ def check_collisions():
                 g.player_bullets.pop(i)
                 break
         i -= 1
+
+    #play sound when the enemieis are destroyed
+    old_count = len(g.enemies)
     g.enemies[:] = [e for e in g.enemies if e[3] > 0]
+    if len(g.enemies) < old_count:
+        thumby.audio.play(420, 70)
+
 
     # enemies and boss bullets vs player, one hit then a short invincibility
     if g.invincible > 0:
@@ -52,3 +60,4 @@ def check_collisions():
     if hit:
         g.lose_life()
         g.invincible = g.INVINCIBLE_FRAMES
+        thumby.audio.play(160, 100)
