@@ -6,6 +6,7 @@ import thumbyButton as buttons
 from thumbyGraphics import display
 
 import thumby
+import random
 
 # shipMap = # BITMAP: width: 13, height: 13
 
@@ -16,23 +17,28 @@ ant1.x = 0
 ant1.y = 2
 
 ant2 = thumby.Sprite(24, 8, bitmap6, key=0)
-ant2.x = 25 
+ant2.x = 24 
 ant2.y = 2
 
 ant3 = thumby.Sprite(24, 8, bitmap6, key=0)
-ant3.x = 50 
+ant3.x = 48 
 ant3.y = 2
 
 bitmap0 = bytearray([3])
 
-beamSpr = thumby.Sprite(1,2, bitmap0)
-beamSpr.x = 25 # place beam so it's hidden at the tip of the ship
-beamSpr.y = 4
+antler_shots = []
+for _ in range(6):
+    antler_shots.append(thumby.Sprite(1,2,bitmap0))
 
+x_s = [0,24,24,48,48,71]
 
-moveNum = 1
+for a in range(len(antler_shots)):
+    antler_shots[a].x = x_s[a]
+    antler_shots[a].y = 4
 
 thumby.display.setFPS(30)
+
+dropping = False;
 
 while(True):
     thumby.display.fill(0) # Fill canvas to black
@@ -41,9 +47,17 @@ while(True):
     thumby.display.drawSprite(ant2)
     thumby.display.drawSprite(ant3)
     
-    thumby.display.drawSprite(beamSpr)
+    if dropping == False:
+        
+        a = random.randint(0, 5)
+        dropping = True
     
-    beamSpr.y += 0.5
+    thumby.display.drawSprite(antler_shots[a])
+    antler_shots[a].y += 0.5
+    
+    if antler_shots[a].y > 40:
+        dropping = False 
+        antler_shots[a].y = 4
     
     thumby.display.update()
 
