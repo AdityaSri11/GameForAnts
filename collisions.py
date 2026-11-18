@@ -6,6 +6,9 @@ from player_logic import BULLET_SIZE
 ENEMY_SIZE = 5
 ENEMY_BULLET_SIZE = 2
 
+# points per enemy type, placeholder values until the team decides
+POINTS = {"standard": 10, "fast": 20, "slow": 30}
+
 
 def overlap(ax, ay, aw, ah, bx, by, bw, bh):
     return ax < bx + bw and bx < ax + aw and ay < by + bh and by < ay + ah
@@ -26,12 +29,14 @@ def check_collisions():
                 break
         i -= 1
 
-    #play sound when the enemieis are destroyed
+    # enemies that ran out of health give points and a sound
     old_count = len(g.enemies)
+    for e in g.enemies:
+        if e[3] <= 0:
+            g.score += POINTS.get(e[2], 10)
     g.enemies[:] = [e for e in g.enemies if e[3] > 0]
     if len(g.enemies) < old_count:
         thumby.audio.play(420, 70)
-
 
     # enemies and boss bullets vs player, one hit then a short invincibility
     if g.invincible > 0:
