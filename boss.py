@@ -12,6 +12,10 @@ import random
 
 bitmap6 = bytearray([8,4,2,1,1,2,4,14,115,127,191,190,190,191,127,115,14,4,2,1,1,2,4,8])
 
+# BITMAP: width: 4, height: 4
+# BITMAP: width: 4, height: 4
+bitmap3 = bytearray([9,6,6,9])
+
 ant1 = thumby.Sprite(24, 8, bitmap6, key=0)
 ant1.x = 0 
 ant1.y = 7
@@ -35,6 +39,16 @@ x_s = [0,24,24,48,48,71]
 for a in range(len(antler_shots)):
     antler_shots[a].x = x_s[a]
     antler_shots[a].y = 10
+    
+mouth_shots = []
+for _ in range(3):
+    mouth_shots.append(thumby.Sprite(4,4,bitmap3))
+
+x_s = [10, 34, 58]
+
+for m in range(len(mouth_shots)):
+    mouth_shots[m].x = x_s[m]
+    mouth_shots[m].y = 14
 
 thumby.display.setFPS(30)
 
@@ -46,6 +60,7 @@ health = 100
 while(True):
     thumby.display.fill(0) # Fill canvas to black
     
+    # Healthbar 
     thumby.display.drawRectangle(0, 0, thumby.display.width , 6, 1)
     thumby.display.drawFilledRectangle(2, 2, int((68 * health) / 100), 2, 1)
     
@@ -56,14 +71,29 @@ while(True):
     if dropping == False:
         
         a = random.randint(0, 5)
+        c = random.randint(0, 5)
+        
+        while (a == c):
+            a = random.randint(0, 5)
+            c = random.randint(0, 5)
+        
+        b = random.randint(0, 2)
         dropping = True
     
-    thumby.display.drawSprite(antler_shots[a])
+    thumby.display.drawSprite(antler_shots[a])# BITMAP: width: 5, height: 5
+    thumby.display.drawSprite(antler_shots[c])
+    thumby.display.drawSprite(mouth_shots[b])
+
     antler_shots[a].y += 0.5
+    antler_shots[c].y += 0.5
+    mouth_shots[b].y += 1
     
     if antler_shots[a].y > 40:
         dropping = False 
         antler_shots[a].y = 10
+        antler_shots[c].y = 10
+        mouth_shots[b].y = 14
+        
     
     thumby.display.update()
 
