@@ -15,6 +15,7 @@ import standard_enemy
 import fast_enemy
 import slow_enemy
 import start_song
+import pickups
 
 STATE_START = 0
 STATE_PLAY = 1
@@ -75,6 +76,7 @@ while True:
 
         player_logic.update_player()
         player_logic.update_player_bullets()
+        pickups.update()
         enemy_logic.update_enemies()
         enemy_logic.update_enemy_bullets()
         collisions.check_collisions()
@@ -84,6 +86,7 @@ while True:
 
         sprites.draw_background(bg_offset)
         enemy_logic.draw_enemies()
+        pickups.draw()
         player_logic.draw_player()
         combat.draw_hud()
 

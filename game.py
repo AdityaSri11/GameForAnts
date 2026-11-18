@@ -9,7 +9,7 @@ PLAYER_Y = 33
 PLAYER_SPEED = 1
 START_LIVES = 3
 START_BOMBS = 2
-MAX_PLAYER_BULLETS = 6
+MAX_PLAYER_BULLETS = 8
 MAX_ENEMIES = 6
 MAX_ENEMY_BULLETS = 6
 AUTO_FIRE = True
@@ -19,6 +19,22 @@ ENEMY_SPEED = 1
 ENEMY_BULLET_SPEED = 1
 INVINCIBLE_FRAMES = 30
 
+PICKUP_TEST_MODE = True
+
+DOUBLE_SHOT_SECONDS_NORMAL = 15
+DOUBLE_SHOT_SECONDS_TEST = 5
+
+if PICKUP_TEST_MODE == True:
+    DOUBLE_SHOT_SECONDS = DOUBLE_SHOT_SECONDS_TEST
+else:
+    DOUBLE_SHOT_SECONDS = DOUBLE_SHOT_SECONDS_NORMAL
+
+BLINK_WARNING_SECONDS = 2
+
+WEAPON_FRAMES = DOUBLE_SHOT_SECONDS * FPS
+WEAPON_BLINK_FRAMES = BLINK_WARNING_SECONDS * FPS
+
+PICKUP_SPEED = 0.5
 
 # player = [x, y]
 # player_bullets = [[x, y], ...]
@@ -28,6 +44,9 @@ player = [33, PLAYER_Y]
 player_bullets = []
 enemies = []
 enemy_bullets = []
+pickups = []
+pickup_index = 0
+weapon_timer = 0
 lives = START_LIVES
 bombs = START_BOMBS
 bomb_flash = 0
@@ -40,6 +59,9 @@ invincible = 0
 
 def reset_run():
     global lives, bombs, score, hits_taken, frame, invincible, bomb_flash, audio_lock
+    global pickup_index, weapon_timer
+    pickup_index = 0
+    weapon_timer = 0
     lives = START_LIVES
     bombs = START_BOMBS
     bomb_flash = 0
@@ -53,6 +75,7 @@ def reset_run():
     del player_bullets[:]
     del enemies[:]
     del enemy_bullets[:]
+    del pickups[:]
 
 
 

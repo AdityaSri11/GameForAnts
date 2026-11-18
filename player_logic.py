@@ -4,6 +4,8 @@ import sprites
 
 BULLET_SIZE = 2
 
+DOUBLE_SHOT_GAP = 2
+
 
 def update_player():
     if thumby.buttonL.pressed():
@@ -16,7 +18,52 @@ def update_player():
         g.player[0] = g.SCREEN_W - g.PLAYER_SIZE
 
 
+def double_shot_is_on():
+    if g.weapon_timer > 0:
+        return True
+    else:
+        return False
+
+
+def double_shot_is_about_to_end():
+    if g.weapon_timer > 0 and g.weapon_timer <= g.WEAPON_BLINK_FRAMES:
+        return True
+    else:
+        return False
+
+
+def count_down_weapon_timer():
+    if g.weapon_timer > 0:
+        g.weapon_timer = g.weapon_timer - 1
+
+
+def fire():
+    center_x = g.player[0] + (g.PLAYER_SIZE - BULLET_SIZE) // 2
+    bullet_y = g.player[1] - BULLET_SIZE
+
+    if double_shot_is_on():
+        left_bullet_x = center_x - DOUBLE_SHOT_GAP
+        right_bullet_x = center_x + DOUBLE_SHOT_GAP
+        bullet_x_positions = [left_bullet_x, right_bullet_x]
+    else:
+        bullet_x_positions = [center_x]
+
+    bullets_on_screen = len(g.player_bullets)
+    bullets_in_this_shot = len(bullet_x_positions)
+    if bullets_on_screen + bullets_in_this_shot > g.MAX_PLAYER_BULLETS:
+        return
+
+    for x in bullet_x_positions:
+        new_bullet = [x, bullet_y]
+        g.player_bullets.append(new_bullet)
+
+    if g.audio_lock <= 0:
+        thumby.audio.play(1800, 35)
+
+
 def update_player_bullets():
+    count_down_weapon_timer()
+
     i = len(g.player_bullets) - 1
     while i >= 0:
         b = g.player_bullets[i]
@@ -26,17 +73,18 @@ def update_player_bullets():
         i -= 1
 
     if g.AUTO_FIRE and g.frame % g.FIRE_INTERVAL == 0:
-        if len(g.player_bullets) < g.MAX_PLAYER_BULLETS:
-            x = g.player[0] + (g.PLAYER_SIZE - BULLET_SIZE) // 2
-            y = g.player[1] - BULLET_SIZE
-            g.player_bullets.append([x, y])
-            if g.audio_lock <= 0:
-                thumby.audio.play(1800, 35)
+        fire()
 
 
 def draw_player():
     # blink while invincible after a hit
     if g.invincible == 0 or g.frame % 4 < 2:
         sprites.draw_ship(g.player[0], g.player[1])
+
+    if double_shot_is_about_to_end():
+        frame_in_blink_cycle = g.frame % 6
+        if frame_in_blink_cycle < 3:
+            return
+
     for b in g.player_bullets:
         thumby.display.drawFilledRectangle(b[0], b[1], BULLET_SIZE, BULLET_SIZE, 1)
