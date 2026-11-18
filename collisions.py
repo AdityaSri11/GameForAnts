@@ -7,7 +7,7 @@ ENEMY_SIZE = 5
 ENEMY_BULLET_SIZE = 2
 
 # points per enemy type, placeholder values until the team decides
-POINTS = {"standard": 10, "fast": 20, "slow": 30}
+POINTS = {"standard": 20, "fast": 30, "slow": 10}
 
 
 def overlap(ax, ay, aw, ah, bx, by, bw, bh):
