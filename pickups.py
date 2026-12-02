@@ -14,11 +14,11 @@ KIND = 2
 
 
 NORMAL_SCHEDULE = [
-    (20, "weapon", 8),
-    (40, "bomb", 60),
-    (55, "weapon", 55),
-    (75, "bomb", 12),
-    (85, "weapon", 33),
+    (10, "weapon", 8),
+    (15, "bomb", 60),
+    (24, "weapon", 55),
+    (33, "bomb", 12),
+    (40, "weapon", 33),
 ]
 
 TEST_SCHEDULE = [

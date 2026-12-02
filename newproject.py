@@ -16,6 +16,7 @@ import fast_enemy
 import slow_enemy
 import start_song
 import pickups
+import level
 
 STATE_START = 0
 STATE_PLAY = 1
@@ -64,15 +65,18 @@ while True:
             combat.use_bomb()
 
         # temp test enemies, remove when enemy_logic has real enemies
-        if g.frame % 50 == 0 and len(g.enemies) < g.MAX_ENEMIES:
-            x = random.randint(4, 62)
-            choice = random.randint(0, 2)
-            if choice == 0:
-                standard_enemy.spawn(x)
-            elif choice == 1:
-                fast_enemy.spawn(x)
-            else:
-                slow_enemy.spawn(x)
+        # if g.frame % 50 == 0 and len(g.enemies) < g.MAX_ENEMIES:
+        #    x = random.randint(4, 62)
+        #    choice = random.randint(0, 2)
+        #    if choice == 0:
+        #        standard_enemy.spawn(x)
+        #    elif choice == 1:
+        #        fast_enemy.spawn(x)
+        #    else:
+        #        slow_enemy.spawn(x)
+
+        # import level design from level
+        level.update()
 
         player_logic.update_player()
         player_logic.update_player_bullets()

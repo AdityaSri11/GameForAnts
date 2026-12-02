@@ -19,7 +19,7 @@ ENEMY_SPEED = 1
 ENEMY_BULLET_SPEED = 1
 INVINCIBLE_FRAMES = 30
 
-PICKUP_TEST_MODE = True
+PICKUP_TEST_MODE = False
 
 DOUBLE_SHOT_SECONDS_NORMAL = 15
 DOUBLE_SHOT_SECONDS_TEST = 5
@@ -46,6 +46,7 @@ enemies = []
 enemy_bullets = []
 pickups = []
 pickup_index = 0
+level_index = 0
 weapon_timer = 0
 lives = START_LIVES
 bombs = START_BOMBS
@@ -61,6 +62,7 @@ def reset_run():
     global lives, bombs, score, hits_taken, frame, invincible, bomb_flash, audio_lock
     global pickup_index, weapon_timer
     pickup_index = 0
+    level_index = 0
     weapon_timer = 0
     lives = START_LIVES
     bombs = START_BOMBS
