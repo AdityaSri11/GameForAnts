@@ -151,8 +151,8 @@ def draw():
         return
 
     # health bar
-    thumby.display.drawRectangle(0, 0, thumby.display.width, 6, 1)
-    thumby.display.drawFilledRectangle(2, 2, int((68 * max(0, health)) / 300), 2, 1)
+    thumby.display.drawRectangle(26, 0, 24, 6, 1)
+    thumby.display.drawFilledRectangle(28, 2, int((20 * max(0, health)) / 300), 2, 1)
 
     # sprite call outs
     thumby.display.drawSprite(ant1)
