@@ -40,7 +40,7 @@ LEVEL_SCHEDULE = [
     (13.0, "slow", 10),
     (13.1, "standard", 15),
     (14.2, "slow", 20),
-    (14.3, "slow", 25),
+    (14.3, "slow", 30),
     (14.3, "fast", 33),
 
     # Wave 4
@@ -74,7 +74,7 @@ LEVEL_SCHEDULE = [
     (27.0, "fast", 50),
     (27.2, "standard", 10),
     (27.4, "slow", 23),
-    (27.4, "slow", 25),
+    (27.4, "slow", 35),
     (27.7, "fast", 33),
     (28.0, "fast", 12),
     (28.1, "standard", 17),
