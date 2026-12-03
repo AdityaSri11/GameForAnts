@@ -6,7 +6,7 @@ import pickups
 import boss
 
 # Schedule: (seconds, kind, x)
-# kind can be "standard", "fast", "slow", "weapon", "bomb"
+# kind can be "standard", "fast", "slow", "weapon", "triple", "bomb", "boss"
 # Times are in seconds from the start of the run (based on g.frame / FPS)
 
 LEVEL_SCHEDULE = [
@@ -184,7 +184,7 @@ def update():
             fast_enemy.spawn(x)
         elif kind == "slow":
             slow_enemy.spawn(x)
-        elif kind == "weapon" or kind == "bomb":
+        elif kind == "weapon" or kind == "triple" or kind == "bomb":
             pickups.spawn_pickup(x, kind)
         elif kind == "boss":
             boss.start()

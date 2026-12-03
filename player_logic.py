@@ -35,26 +35,35 @@ def double_shot_is_about_to_end():
 def count_down_weapon_timer():
     if g.weapon_timer > 0:
         g.weapon_timer = g.weapon_timer - 1
+        if g.weapon_timer == 0:
+            g.weapon_level = 1
 
 
 def fire():
     center_x = g.player[0] + (g.PLAYER_SIZE - BULLET_SIZE) // 2
     bullet_y = g.player[1] - BULLET_SIZE
 
-    if double_shot_is_on():
+    if double_shot_is_on() and g.weapon_level == 3:
+        left_bullet_x = center_x - DOUBLE_SHOT_GAP
+        right_bullet_x = center_x + DOUBLE_SHOT_GAP
+        bullet_x_positions = [center_x, left_bullet_x, right_bullet_x]
+        bullet_x_speeds = [0, -g.TRIPLE_SHOT_SPREAD, g.TRIPLE_SHOT_SPREAD]
+    elif double_shot_is_on():
         left_bullet_x = center_x - DOUBLE_SHOT_GAP
         right_bullet_x = center_x + DOUBLE_SHOT_GAP
         bullet_x_positions = [left_bullet_x, right_bullet_x]
+        bullet_x_speeds = [0, 0]
     else:
         bullet_x_positions = [center_x]
+        bullet_x_speeds = [0]
 
     bullets_on_screen = len(g.player_bullets)
     bullets_in_this_shot = len(bullet_x_positions)
     if bullets_on_screen + bullets_in_this_shot > g.MAX_PLAYER_BULLETS:
         return
 
-    for x in bullet_x_positions:
-        new_bullet = [x, bullet_y]
+    for n in range(bullets_in_this_shot):
+        new_bullet = [bullet_x_positions[n], bullet_y, bullet_x_speeds[n]]
         g.player_bullets.append(new_bullet)
 
     if g.audio_lock <= 0:
@@ -67,8 +76,11 @@ def update_player_bullets():
     i = len(g.player_bullets) - 1
     while i >= 0:
         b = g.player_bullets[i]
+        b[0] = b[0] + b[2]
         b[1] -= g.BULLET_SPEED
-        if b[1] + BULLET_SIZE <= 0:
+        off_top = b[1] + BULLET_SIZE <= 0
+        off_side = b[0] + BULLET_SIZE <= 0 or b[0] >= g.SCREEN_W
+        if off_top or off_side:
             g.player_bullets.pop(i)
         i -= 1
 
@@ -87,4 +99,4 @@ def draw_player():
             return
 
     for b in g.player_bullets:
-        thumby.display.drawFilledRectangle(b[0], b[1], BULLET_SIZE, BULLET_SIZE, 1)
+        thumby.display.drawFilledRectangle(int(b[0]), int(b[1]), BULLET_SIZE, BULLET_SIZE, 1)
