@@ -16,8 +16,6 @@ import fast_enemy
 import slow_enemy
 import start_song
 import pickups
-import level
-import boss
 
 STATE_START = 0
 STATE_PLAY = 1
@@ -27,6 +25,10 @@ menu_tick = 0
 bg_offset = 0
 a_prev = False
 b_prev = False
+
+# A is ignored for the first 1.5 seconds of the end screen so a stray tap can't wipe the score
+END_LOCK_FRAMES = 45
+end_lock = 0
 
 thumby.display.setFPS(g.FPS)
 
@@ -66,21 +68,15 @@ while True:
             combat.use_bomb()
 
         # temp test enemies, remove when enemy_logic has real enemies
-        # if g.frame % 50 == 0 and len(g.enemies) < g.MAX_ENEMIES:
-        #    x = random.randint(4, 62)
-        #    choice = random.randint(0, 2)
-        #    if choice == 0:
-        #        standard_enemy.spawn(x)
-        #    elif choice == 1:
-        #        fast_enemy.spawn(x)
-        #    else:
-        #        slow_enemy.spawn(x)
-
-        # import level design from level
-        level.update()
-
-        # Boss updates when activated
-        boss.update()
+        if g.frame % 50 == 0 and len(g.enemies) < g.MAX_ENEMIES:
+            x = random.randint(4, 62)
+            choice = random.randint(0, 2)
+            if choice == 0:
+                standard_enemy.spawn(x)
+            elif choice == 1:
+                fast_enemy.spawn(x)
+            else:
+                slow_enemy.spawn(x)
 
         player_logic.update_player()
         player_logic.update_player_bullets()
@@ -89,23 +85,25 @@ while True:
         enemy_logic.update_enemy_bullets()
         collisions.check_collisions()
 
-        if g.lives <= 0 or g.level_complete:
+        if g.lives <= 0:
+            end_lock = END_LOCK_FRAMES
             state = STATE_END
 
         sprites.draw_background(bg_offset)
         enemy_logic.draw_enemies()
         pickups.draw()
-        boss.draw()
         player_logic.draw_player()
         combat.draw_hud()
 
     else:
         menu_tick += 1
+        if end_lock > 0:
+            end_lock -= 1
         if menu_tick % 2 == 0:
             bg_offset = (bg_offset + 1) % g.SCREEN_H
         sprites.draw_background(bg_offset)
-        screens.draw_end_screen()
-        if a_hit:
+        screens.draw_end_screen(end_lock == 0)
+        if a_hit and end_lock == 0:
             g.reset_run()
             bg_offset = 0
             state = STATE_PLAY

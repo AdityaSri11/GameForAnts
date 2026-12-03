@@ -14,7 +14,7 @@ def draw_start_screen(tick):
         thumby.display.drawText(">", 12, 22, 1)
 
 
-def draw_end_screen():
+def draw_end_screen(can_restart):
     thumby.display.drawText("GAME OVER", 10, 3, 1)
     sprites.draw_ship(1, 4)
     sprites.draw_ship(66, 4)
@@ -29,7 +29,6 @@ def draw_end_screen():
     x = (g.SCREEN_W - (len(hits_text) * 6 - 1)) // 2
     thumby.display.drawText(hits_text, x, 23, 1)
 
-    # small font so the restart line fits in 72 pixels
-    thumby.display.setFont("/lib/font3x5.bin", 3, 5, 1)
-    thumby.display.drawText("PRESS A TO RESTART", 0, 34, 1)
-    thumby.display.setFont("/lib/font5x7.bin", 5, 7, 1)
+    # restart hint appears after the short lockout, 12 characters fit in 71 pixels
+    if can_restart:
+        thumby.display.drawText("A TO RESTART", 0, 32, 1)
