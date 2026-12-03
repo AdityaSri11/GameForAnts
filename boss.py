@@ -1,99 +1,169 @@
-
 # Code inspired from https://thumby.us/Education/Get-Started/
 
-from thumbySprite import Sprite
-import thumbyButton as buttons
-from thumbyGraphics import display
+# from thumbySprite import Sprite
+# import thumbyButton as buttons
+# from thumbyGraphics import display
 
 import thumby
 import random
+import game as g
 
 # shipMap = # BITMAP: width: 13, height: 13
 
-bitmap6 = bytearray([8,4,2,1,1,2,4,14,115,127,191,190,190,191,127,115,14,4,2,1,1,2,4,8])
+bitmap6 = bytearray([8, 4, 2, 1, 1, 2, 4, 14, 115, 127, 191, 190, 190, 191, 127, 115, 14, 4, 2, 1, 1, 2, 4, 8])
 
 # BITMAP: width: 4, height: 4
 # BITMAP: width: 4, height: 4
-bitmap3 = bytearray([9,6,6,9])
+bitmap3 = bytearray([9, 6, 6, 9])
 
 ant1 = thumby.Sprite(24, 8, bitmap6, key=0)
-ant1.x = 0 
-ant1.y = 7
+# Need to move to start routine
+# ant1.x = 0
+# ant1.y = 7
 
 ant2 = thumby.Sprite(24, 8, bitmap6, key=0)
-ant2.x = 24 
-ant2.y = 7
+# ant2.x = 24
+# ant2.y = 7
 
 ant3 = thumby.Sprite(24, 8, bitmap6, key=0)
-ant3.x = 48 
-ant3.y = 7
+# ant3.x = 48
+# ant3.y = 7
 
 bitmap0 = bytearray([3])
 
-antler_shots = []
-for _ in range(6):
-    antler_shots.append(thumby.Sprite(1,2,bitmap0))
+antler_shots = [thumby.Sprite(1, 2, bitmap0) for _ in range(6)]
+mouth_shots = [thumby.Sprite(4, 4, bitmap3) for _ in range(3)]
 
-x_s = [0,24,24,48,48,71]
+active = False
+dropping = False
+antler_a = 0
+antler_c = 0
+mouth_b = 0
 
-for a in range(len(antler_shots)):
-    antler_shots[a].x = x_s[a]
-    antler_shots[a].y = 10
-    
-mouth_shots = []
-for _ in range(3):
-    mouth_shots.append(thumby.Sprite(4,4,bitmap3))
+# Health here is a percent of the total health - so 33 would = 33% health for the meter below
+health = 300
 
-x_s = [10, 34, 58]
 
-for m in range(len(mouth_shots)):
-    mouth_shots[m].x = x_s[m]
-    mouth_shots[m].y = 14
+def reset():
+    global active, health, dropping
+    active = False
+    health = 300
+    dropping = False
+    for s in antler_shots:
+        s.y = 10
+    for s in mouth_shots:
+        s.y = 14
 
-thumby.display.setFPS(30)
 
-dropping = False;
+# start that will be called by level.py
+def start():
+    global active, health, dropping
+    if active:
+        return
+    active = True
+    health = 300
+    dropping = False
 
-# Health here is a percent of the total health - so 33 would = 33% health for the meter below 
-health = 100
+    # Boss positioning
+    ant1.x = 0;
+    ant1.y = 7
+    ant2.x = 24;
+    ant2.y = 7
+    ant3.x = 48;
+    ant3.y = 7
 
-while(True):
-    thumby.display.fill(0) # Fill canvas to black
-    
-    # Healthbar 
-    thumby.display.drawRectangle(0, 0, thumby.display.width , 6, 1)
-    thumby.display.drawFilledRectangle(2, 2, int((68 * health) / 100), 2, 1)
-    
+    x_s = [0, 24, 24, 48, 48, 71]
+    for i, s in enumerate(antler_shots):
+        s.x = x_s[i]
+        s.y = 10
+
+    x_m = [10, 34, 58]
+    for i, s in enumerate(mouth_shots):
+        s.x = x_m[i]
+        s.y = 14
+
+    # Sound when boss spawns
+    thumby.audio.play(220, 80)
+    thumby.audio.play(277, 80)
+    thumby.audio.play(330, 120)
+
+
+def update():
+    # need to remove display calls
+    global dropping, antler_a, antler_c, mouth_b, health, active
+    if not active:
+        return
+
+    if not dropping:
+        antler_a = random.randint(0, 5)
+        antler_c = random.randint(0, 5)
+        while antler_a == antler_c:
+            antler_a = random.randint(0, 5)
+            antler_c = random.randint(0, 5)
+        mouth_b = random.randint(0, 2)
+        dropping = True
+
+    antler_shots[antler_a].y += 0.5
+    antler_shots[antler_c].y += 0.5
+    mouth_shots[mouth_b].y += 1
+
+    if antler_shots[antler_a].y > 40:
+        dropping = False
+        antler_shots[antler_a].y = 10
+        antler_shots[antler_c].y = 10
+        mouth_shots[mouth_b].y = 14
+
+    # need to add collision detection here
+    if dropping and g.invincible <= 0:
+        px, py, ps = g.player[0], g.player[1], g.PLAYER_SIZE
+        for s in (antler_shots[antler_a], antler_shots[antler_c]):
+            if px < s.x + 1 and s.x < px + ps and py < s.y + 2 and s.y < py + ps:
+                g.lose_life()
+                g.invincible = g.INVINCIBLE_FRAMES
+                break
+        if g.invincible <= 0:
+            s = mouth_shots[mouth_b]
+            if px < s.x + 4 and s.x < px + ps and py < s.y + 4 and s.y < py + ps:
+                g.lose_life()
+                g.invincible = g.INVINCIBLE_FRAMES
+
+    i = len(g.player_bullets) - 1
+    while i >= 0:
+        b = g.player_bullets[i]
+        if 0 <= b[0] <= 72 and 7 <= b[1] <= 18:
+            health -= 2
+            g.player_bullets.pop(i)
+        i -= 1
+
+    if health <= 0:
+        health = 0
+        # Boss defeated
+        global active
+        active = False
+        g.score += 200
+        g.level_complete = True
+        thumby.audio.play(523, 150)
+        thumby.audio.play(659, 200)
+
+
+def draw():
+    if not active:
+        return
+
+    # health bar
+    thumby.display.drawRectangle(0, 0, thumby.display.width, 6, 1)
+    thumby.display.drawFilledRectangle(2, 2, int((68 * max(0, health)) / 300), 2, 1)
+
+    # sprite call outs
     thumby.display.drawSprite(ant1)
     thumby.display.drawSprite(ant2)
     thumby.display.drawSprite(ant3)
-    
-    if dropping == False:
-        
-        a = random.randint(0, 5)
-        c = random.randint(0, 5)
-        
-        while (a == c):
-            a = random.randint(0, 5)
-            c = random.randint(0, 5)
-        
-        b = random.randint(0, 2)
-        dropping = True
-    
-    thumby.display.drawSprite(antler_shots[a])# BITMAP: width: 5, height: 5
-    thumby.display.drawSprite(antler_shots[c])
-    thumby.display.drawSprite(mouth_shots[b])
 
-    antler_shots[a].y += 0.5
-    antler_shots[c].y += 0.5
-    mouth_shots[b].y += 1
-    
-    if antler_shots[a].y > 40:
-        dropping = False 
-        antler_shots[a].y = 10
-        antler_shots[c].y = 10
-        mouth_shots[b].y = 14
-        
-    
-    thumby.display.update()
+    if dropping:
+        thumby.display.drawSprite(antler_shots[antler_a])
+        thumby.display.drawSprite(antler_shots[antler_c])
+        thumby.display.drawSprite(mouth_shots[mouth_b])
 
+
+def is_active():
+    return active

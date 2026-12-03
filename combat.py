@@ -10,9 +10,17 @@ def use_bomb():
     g.bombs -= 1
     del g.enemies[:]
     del g.enemy_bullets[:]
+    # Boss Damage
+    try:
+        import boss
+        if boss.is_active():
+            boss.health = max(0, boss.health - 10)
+    except:
+        pass
     g.bomb_flash = BOMB_FLASH_FRAMES
     g.audio_lock = 8
     thumby.audio.play(280, 120)
+
 
 def update_bomb_flash():
     if g.bomb_flash > 0:

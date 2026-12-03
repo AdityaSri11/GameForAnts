@@ -56,13 +56,15 @@ score = 0
 hits_taken = 0
 frame = 0
 invincible = 0
+level_complete = False
 
 
 def reset_run():
     global lives, bombs, score, hits_taken, frame, invincible, bomb_flash, audio_lock
-    global pickup_index, weapon_timer
+    global pickup_index, weapon_timer, level_index, level_complete
     pickup_index = 0
     level_index = 0
+    level_complete = False
     weapon_timer = 0
     lives = START_LIVES
     bombs = START_BOMBS
@@ -78,6 +80,11 @@ def reset_run():
     del enemies[:]
     del enemy_bullets[:]
     del pickups[:]
+    try:
+        import boss
+        boss.reset()
+    except:
+        pass
 
 
 

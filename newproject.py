@@ -17,6 +17,7 @@ import slow_enemy
 import start_song
 import pickups
 import level
+import boss
 
 STATE_START = 0
 STATE_PLAY = 1
@@ -78,6 +79,9 @@ while True:
         # import level design from level
         level.update()
 
+        # Boss updates when activated
+        boss.update()
+
         player_logic.update_player()
         player_logic.update_player_bullets()
         pickups.update()
@@ -85,12 +89,13 @@ while True:
         enemy_logic.update_enemy_bullets()
         collisions.check_collisions()
 
-        if g.lives <= 0:
+        if g.lives <= 0 or g.level_complete:
             state = STATE_END
 
         sprites.draw_background(bg_offset)
         enemy_logic.draw_enemies()
         pickups.draw()
+        boss.draw()
         player_logic.draw_player()
         combat.draw_hud()
 
