@@ -19,6 +19,10 @@ ENEMY_SPEED = 1
 ENEMY_BULLET_SPEED = 1
 INVINCIBLE_FRAMES = 30
 
+# a hit takes points away instead of a life, the score never goes below zero
+HIT_COSTS_SCORE = True
+HIT_PENALTY = 10
+
 PICKUP_TEST_MODE = False
 
 DOUBLE_SHOT_SECONDS_NORMAL = 15
@@ -75,6 +79,7 @@ bombs = START_BOMBS
 bomb_flash = 0
 audio_lock = 0
 score = 0
+score_lost = 0
 hits_taken = 0
 frame = 0
 invincible = 0
@@ -82,7 +87,7 @@ level_complete = False
 
 
 def reset_run():
-    global lives, bombs, score, hits_taken, frame, invincible, bomb_flash, audio_lock
+    global lives, bombs, score, score_lost, hits_taken, frame, invincible, bomb_flash, audio_lock
     global pickup_index, weapon_timer, weapon_level, level_index, level_complete
     global boss_drop_timer
     pickup_index = 0
@@ -96,6 +101,7 @@ def reset_run():
     bomb_flash = 0
     audio_lock = 0
     score = 0
+    score_lost = 0
     hits_taken = 0
     frame = 0
     invincible = 0
@@ -114,6 +120,11 @@ def reset_run():
 
 
 def lose_life():
-    global lives, hits_taken
-    lives -= 1
+    global lives, hits_taken, score, score_lost
     hits_taken += 1
+    if HIT_COSTS_SCORE:
+        lost = min(HIT_PENALTY, score)
+        score -= lost
+        score_lost += lost
+    else:
+        lives -= 1
