@@ -26,6 +26,10 @@ bg_offset = 0
 a_prev = False
 b_prev = False
 
+# A is ignored for the first 1.5 seconds of the end screen so a stray tap can't wipe the score
+END_LOCK_FRAMES = 45
+end_lock = 0
+
 thumby.display.setFPS(g.FPS)
 
 while True:
@@ -82,6 +86,7 @@ while True:
         collisions.check_collisions()
 
         if g.lives <= 0:
+            end_lock = END_LOCK_FRAMES
             state = STATE_END
 
         sprites.draw_background(bg_offset)
@@ -92,11 +97,13 @@ while True:
 
     else:
         menu_tick += 1
+        if end_lock > 0:
+            end_lock -= 1
         if menu_tick % 2 == 0:
             bg_offset = (bg_offset + 1) % g.SCREEN_H
         sprites.draw_background(bg_offset)
-        screens.draw_end_screen()
-        if a_hit:
+        screens.draw_end_screen(end_lock == 0)
+        if a_hit and end_lock == 0:
             g.reset_run()
             bg_offset = 0
             state = STATE_PLAY
