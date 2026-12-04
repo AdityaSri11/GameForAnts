@@ -7,6 +7,7 @@
 import thumby
 import random
 import game as g
+import math
 
 # shipMap = # BITMAP: width: 13, height: 13
 
@@ -39,10 +40,12 @@ dropping = False
 antler_a = 0
 antler_c = 0
 mouth_b = 0
+antler_start_x = [0, 0]
+mouth_start_x = 0
+volley_hit = False
 
-# Health here is a percent of the total health - so 33 would = 33% health for the meter below
+# Health is a percent of the total health
 health = 300
-
 
 def reset():
     global active, health, dropping
@@ -90,7 +93,7 @@ def start():
 
 def update():
     # need to remove display calls
-    global dropping, antler_a, antler_c, mouth_b, health, active
+    global dropping, antler_a, antler_c, mouth_b, health, active, antler_start_x, mouth_start_x, volley_hit
     if not active:
         return
 
@@ -102,10 +105,21 @@ def update():
             antler_c = random.randint(0, 5)
         mouth_b = random.randint(0, 2)
         dropping = True
+        volley_hit = False
+        antler_start_x[0] = antler_shots[antler_a].x
+        antler_start_x[1] = antler_shots[antler_c].x
+        mouth_start_x = mouth_shots[mouth_b].x
 
-    antler_shots[antler_a].y += 0.5
-    antler_shots[antler_c].y += 0.5
-    mouth_shots[mouth_b].y += 1
+    # Enemy fire weaves back and forth
+    for idx, s in enumerate((antler_shots[antler_a], antler_shots[antler_c])):
+        s.y += 0.8
+        offset = int(math.sin(s.y * 0.25) * 6)
+        s.x = antler_start_x[idx] + offset
+
+    s = mouth_shots[mouth_b]
+    s.y += 1.3
+    offset = int(math.sin(s.y * 0.2) * 8)
+    s.x = mouth_start_x + offset
 
     if antler_shots[antler_a].y > 40:
         dropping = False
@@ -114,18 +128,20 @@ def update():
         mouth_shots[mouth_b].y = 14
 
     # need to add collision detection here
-    if dropping and g.invincible <= 0:
+    if dropping and not volley_hit and g.invincible <= 0:
         px, py, ps = g.player[0], g.player[1], g.PLAYER_SIZE
         for s in (antler_shots[antler_a], antler_shots[antler_c]):
             if px < s.x + 1 and s.x < px + ps and py < s.y + 2 and s.y < py + ps:
                 g.lose_life()
                 g.invincible = g.INVINCIBLE_FRAMES
+                volley_hit = True
                 break
         if g.invincible <= 0:
             s = mouth_shots[mouth_b]
             if px < s.x + 4 and s.x < px + ps and py < s.y + 4 and s.y < py + ps:
                 g.lose_life()
                 g.invincible = g.INVINCIBLE_FRAMES
+                volley_hit = True
 
     i = len(g.player_bullets) - 1
     while i >= 0:
@@ -164,6 +180,14 @@ def draw():
         thumby.display.drawSprite(antler_shots[antler_c])
         thumby.display.drawSprite(mouth_shots[mouth_b])
 
+
+def clear_shots():
+    global dropping
+    dropping = False
+    for s in antler_shots:
+        s.y = 10
+    for s in mouth_shots:
+        s.y = 14
 
 def is_active():
     return active

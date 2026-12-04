@@ -36,7 +36,7 @@ def apply_invert():
             buf[i] ^= 0xFF
 
 def draw_hud():
-    thumby.display.drawText(str(g.lives), 0, 0, 1)
+    thumby.display.drawText(str(g.hits_taken), 0, 0, 1)
     bomb_text = "B=" + str(g.bombs)
     x = g.SCREEN_W - (len(bomb_text) * 6 - 1)
     thumby.display.drawText(bomb_text, x, 0, 1)
